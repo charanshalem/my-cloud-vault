@@ -13,31 +13,35 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-[#050811] dark:text-slate-100 transition-colors duration-300 selection:bg-blue-500/25 selection:text-blue-600 dark:selection:text-blue-300;
+    @apply bg-stone-50 text-zinc-900 dark:bg-[#070709] dark:text-zinc-100 transition-colors duration-300 selection:bg-amber-400/25 selection:text-amber-200;
   }
 }
 
-/* Architectural Grid Background */
+/* Subtle Architectural Grid */
 .bg-grid-pattern {
-  background-size: 36px 36px;
+  background-size: 40px 40px;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(161, 161, 170, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(161, 161, 170, 0.08) 1px, transparent 1px);
 }
 
 .dark .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
-/* Glassmorphism & Elevated Surfaces */
+/* Luxury Obsidian Glass Surfaces */
 .glass-panel {
-  @apply bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10;
+  @apply bg-white/90 dark:bg-[#0e0e12]/90 backdrop-blur-2xl border border-zinc-200/80 dark:border-white/[0.08];
 }
 
 .glass-card {
-  @apply bg-white/90 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-blue-950/5 dark:hover:shadow-black/40 transition-all duration-300;
+  @apply bg-white/95 dark:bg-[#101015]/85 backdrop-blur-xl border border-zinc-200/80 dark:border-white/[0.07] shadow-sm hover:border-amber-500/30 dark:hover:border-amber-300/25 hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/60 transition-all duration-300;
+}
+
+.btn-luxury {
+  @apply bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-gradient-to-r dark:from-amber-200 dark:via-yellow-100 dark:to-amber-300 dark:text-zinc-950 dark:hover:brightness-105 font-semibold shadow-lg shadow-black/15 dark:shadow-[0_0_28px_rgba(251,191,36,0.16)] transition-all;
 }
 
 @keyframes float-slow {
@@ -45,15 +49,15 @@
     transform: translate(0px, 0px) scale(1);
   }
   50% {
-    transform: translate(20px, -16px) scale(1.05);
+    transform: translate(14px, -12px) scale(1.03);
   }
 }
 
 .animate-float-slow {
-  animation: float-slow 11s ease-in-out infinite;
+  animation: float-slow 14s ease-in-out infinite;
 }
 
-/* Custom subtle scrollbars */
+/* Refined scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -64,9 +68,9 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300/80 dark:bg-slate-700/80 rounded-full;
+  @apply bg-zinc-300/80 dark:bg-zinc-800 rounded-full;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400 dark:bg-slate-600;
+  @apply bg-zinc-400 dark:bg-zinc-700;
 }

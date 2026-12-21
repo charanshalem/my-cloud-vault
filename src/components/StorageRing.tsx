@@ -21,7 +21,7 @@ export function StorageRing({
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
 
   const strokeColor =
-    clamped > 85 ? '#f43f5e' : clamped > 65 ? '#f59e0b' : '#3b82f6';
+    clamped > 85 ? '#f43f5e' : clamped > 65 ? '#f59e0b' : '#eab308';
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
@@ -33,7 +33,7 @@ export function StorageRing({
           fill="transparent"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-slate-100 dark:text-slate-800"
+          className="text-zinc-200 dark:text-white/[0.06]"
         />
         <motion.circle
           cx={size / 2}
@@ -50,11 +50,11 @@ export function StorageRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-lg font-bold text-slate-900 dark:text-slate-100 leading-none">
+        <span className="text-lg font-bold text-zinc-900 dark:text-white leading-none">
           {label ?? `${clamped.toFixed(1)}%`}
         </span>
         {sublabel && (
-          <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1">
+          <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 mt-1">
             {sublabel}
           </span>
         )}
