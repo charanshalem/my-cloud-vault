@@ -56,16 +56,31 @@ export function LoginPage() {
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetEmail.trim()) return;
+    const trimmed = resetEmail.trim();
+    if (!trimmed) return;
 
     setSubmitting(true);
-    const { error } = await sendPasswordReset(resetEmail);
+    let targetEmail = trimmed;
+    if (!trimmed.includes('@')) {
+      const { supabase } = await import('../lib/supabase');
+      const { data: resolvedEmail } = await supabase.rpc('get_email_by_username', {
+        p_username: trimmed,
+      });
+      if (!resolvedEmail) {
+        setSubmitting(false);
+        showToast('error', 'User not found', 'No account found with that username.');
+        return;
+      }
+      targetEmail = resolvedEmail as string;
+    }
+
+    const { error } = await sendPasswordReset(targetEmail);
     setSubmitting(false);
 
     if (error) {
       showToast('error', 'Reset failed', error);
     } else {
-      showToast('success', 'Reset email sent', 'Check your inbox for the password reset link.');
+      showToast('success', 'Reset email sent', `Check ${targetEmail} for the password reset link.`);
       setResetMode(false);
     }
   };
@@ -300,11 +315,11 @@ export function LoginPage() {
                       Reset your password
                     </h3>
                     <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                      Enter your account email and we&apos;ll send a reset link.
+                      Enter your username or account email and we&apos;ll send a reset link.
                     </p>
                     <form onSubmit={handleReset} className="mt-6 space-y-4">
                       <input
-                        type="email"
+                        type="text"
                         required
                         value={resetEmail}
                         onChange={(e) => setResetEmail(e.target.value)}
