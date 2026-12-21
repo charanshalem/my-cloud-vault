@@ -13,17 +13,31 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 transition-colors duration-300 selection:bg-blue-500/20 selection:text-blue-600 dark:selection:text-blue-300;
+    @apply bg-slate-50 text-slate-900 dark:bg-[#050811] dark:text-slate-100 transition-colors duration-300 selection:bg-blue-500/25 selection:text-blue-600 dark:selection:text-blue-300;
   }
 }
 
-/* Glassmorphism & Ambient Glow Utilities */
+/* Architectural Grid Background */
+.bg-grid-pattern {
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+}
+
+.dark .bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+}
+
+/* Glassmorphism & Elevated Surfaces */
 .glass-panel {
-  @apply bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80;
+  @apply bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10;
 }
 
 .glass-card {
-  @apply bg-white/90 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg hover:shadow-slate-900/5 dark:hover:shadow-black/30 transition-all duration-300;
+  @apply bg-white/90 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-blue-950/5 dark:hover:shadow-black/40 transition-all duration-300;
 }
 
 @keyframes float-slow {
@@ -31,12 +45,12 @@
     transform: translate(0px, 0px) scale(1);
   }
   50% {
-    transform: translate(18px, -14px) scale(1.04);
+    transform: translate(20px, -16px) scale(1.05);
   }
 }
 
 .animate-float-slow {
-  animation: float-slow 12s ease-in-out infinite;
+  animation: float-slow 11s ease-in-out infinite;
 }
 
 /* Custom subtle scrollbars */
