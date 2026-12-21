@@ -31,8 +31,11 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [resetMode, setResetMode] = useState(false);
+  const [resetMode, setResetMode] = useState<'none' | 'request' | 'verify'>('none');
   const [resetEmail, setResetEmail] = useState('');
+  const [resolvedResetEmail, setResolvedResetEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [newResetPassword, setNewResetPassword] = useState('');
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -80,8 +83,43 @@ export function LoginPage() {
     if (error) {
       showToast('error', 'Reset failed', error);
     } else {
-      showToast('success', 'Reset email sent', `Check ${targetEmail} for the password reset link.`);
-      setResetMode(false);
+      setResolvedResetEmail(targetEmail);
+      showToast('success', 'OTP / Reset link sent', `Check ${targetEmail} for your OTP code or reset link.`);
+      setResetMode('verify');
+    }
+  };
+
+  const handleVerifyOtpReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpCode.trim() || newResetPassword.length < 6) {
+      showToast('error', 'Invalid input', 'Enter the 6-digit OTP and a password of at least 6 characters.');
+      return;
+    }
+
+    setSubmitting(true);
+    const { supabase } = await import('../lib/supabase');
+    const { error: otpError } = await supabase.auth.verifyOtp({
+      email: resolvedResetEmail,
+      token: otpCode.trim(),
+      type: 'recovery',
+    });
+
+    if (otpError) {
+      setSubmitting(false);
+      showToast('error', 'OTP verification failed', otpError.message);
+      return;
+    }
+
+    const { error: pwdError } = await supabase.auth.updateUser({
+      password: newResetPassword,
+    });
+    setSubmitting(false);
+
+    if (pwdError) {
+      showToast('error', 'Password update failed', pwdError.message);
+    } else {
+      showToast('success', 'Password reset!', 'You are now signed in with your new password.');
+      navigate('/');
     }
   };
 
@@ -217,7 +255,7 @@ export function LoginPage() {
               </div>
 
               <AnimatePresence mode="wait">
-                {!resetMode ? (
+                {resetMode === 'none' ? (
                   <motion.div
                     key="login-form"
                     initial={{ opacity: 0, x: -12 }}
@@ -257,7 +295,7 @@ export function LoginPage() {
                           </label>
                           <button
                             type="button"
-                            onClick={() => setResetMode(true)}
+                            onClick={() => setResetMode('request')}
                             className="text-xs font-medium text-zinc-600 dark:text-amber-200/80 hover:text-zinc-900 dark:hover:text-amber-200 hover:underline"
                           >
                             Forgot password?
@@ -303,7 +341,7 @@ export function LoginPage() {
                       </Link>
                     </p>
                   </motion.div>
-                ) : (
+                ) : resetMode === 'request' ? (
                   <motion.div
                     key="reset-form"
                     initial={{ opacity: 0, x: 12 }}
@@ -315,7 +353,7 @@ export function LoginPage() {
                       Reset your password
                     </h3>
                     <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                      Enter your username or account email and we&apos;ll send a reset link.
+                      Enter your username or account email to receive an OTP / reset link.
                     </p>
                     <form onSubmit={handleReset} className="mt-6 space-y-4">
                       <input
@@ -328,7 +366,7 @@ export function LoginPage() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setResetMode(false)}
+                          onClick={() => setResetMode('none')}
                           className="flex-1 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 text-sm font-medium text-zinc-700 dark:text-zinc-300"
                         >
                           Back
@@ -338,7 +376,65 @@ export function LoginPage() {
                           disabled={submitting}
                           className="flex-1 py-2.5 rounded-xl btn-luxury text-sm disabled:opacity-50"
                         >
-                          {submitting ? 'Sending...' : 'Send Link'}
+                          {submitting ? 'Sending...' : 'Send OTP'}
+                        </button>
+                      </div>
+                    </form>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="verify-otp-form"
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                      Enter Email OTP
+                    </h3>
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                      Enter the 6-digit OTP sent to <span className="text-amber-200 font-medium">{resolvedResetEmail}</span> and choose a new password.
+                    </p>
+                    <form onSubmit={handleVerifyOtpReset} className="mt-5 space-y-4">
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                          6-Digit OTP Code
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value)}
+                          className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.04] text-sm tracking-widest font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                          New Password
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          minLength={6}
+                          value={newResetPassword}
+                          onChange={(e) => setNewResetPassword(e.target.value)}
+                          className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.04] text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-400/30"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setResetMode('none')}
+                          className="flex-1 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 text-sm font-medium text-zinc-700 dark:text-zinc-300"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={submitting}
+                          className="flex-1 py-2.5 rounded-xl btn-luxury text-sm disabled:opacity-50"
+                        >
+                          {submitting ? 'Verifying...' : 'Reset Password'}
                         </button>
                       </div>
                     </form>

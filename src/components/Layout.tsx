@@ -6,6 +6,7 @@ import {
   Archive,
   Clock,
   Cloud,
+  Crown,
   FileText,
   Folder,
   HardDrive,
@@ -184,7 +185,11 @@ export function Layout() {
           <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
             Vault &amp; Account
           </p>
-          <div className="space-y-1">{SYSTEM_ITEMS.map(renderNavLink)}</div>
+          <div className="space-y-1">
+            {SYSTEM_ITEMS.map(renderNavLink)}
+            {profile?.role === 'admin' &&
+              renderNavLink({ to: '/admin', label: 'Admin Portal', icon: Crown })}
+          </div>
         </div>
       </nav>
 
